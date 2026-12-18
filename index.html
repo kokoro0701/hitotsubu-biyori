@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>ひとつぶ日和</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #3e2c1e; }
+  * { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  #safe { position: fixed; left: 0; right: 0; top: 0; box-sizing: border-box;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    display: flex; align-items: center; justify-content: center; }
+  #frame { position: relative; }
+  #game { display: block; width: 100%; height: 100%; touch-action: none; outline: none; background: #99b361; }
+  #loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font: 18px sans-serif; color: #3e2c1e; background: #fffaeb; }
+  #bar { width: 60%; height: 14px; margin-top: 16px; border-radius: 7px; background: #e1d2b4; overflow: hidden; }
+  #fill { width: 0; height: 100%; background: #4a803e; }
+</style>
+</head>
+<body>
+<div id="safe"><div id="frame">
+  <canvas id="game" tabindex="-1"></canvas>
+  <div id="loading"><div id="message">読み込み中 0%</div><div id="bar"><div id="fill"></div></div></div>
+</div></div>
+<script>
+  var safe = document.getElementById('safe');
+  var frame = document.getElementById('frame');
+  var canvas = document.getElementById('game');
+  var message = document.getElementById('message');
+
+  // スマホは画面いっぱい。PCは同じ縦長の画面を中央に出す。
+  function layout() {
+    safe.style.height = window.innerHeight + 'px';
+    var style = getComputedStyle(safe);
+    var width = safe.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    var height = safe.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+    var touch = matchMedia('(pointer: coarse)').matches;
+    if (!touch || width < height) width = Math.min(width, height * 0.66);
+    if (!touch) width = Math.min(width, height * 0.5);
+    frame.style.width = Math.floor(width) + 'px';
+    frame.style.height = Math.floor(height) + 'px';
+  }
+  layout();
+  window.addEventListener('resize', layout);
+  window.addEventListener('orientationchange', function () { setTimeout(layout, 300); });
+
+  // スクロール、拡大、長押しメニューを止める
+  ['contextmenu', 'gesturestart', 'dblclick', 'selectstart'].forEach(function (name) {
+    document.addEventListener(name, function (e) { e.preventDefault(); });
+  });
+  document.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+
+  var script = document.createElement('script');
+  script.src = 'Build/190c2e24932a8ad1a207eae84ae55702.loader.js';
+  script.onerror = function () { message.textContent = '読み込めませんでした。開き直してください'; };
+  script.onload = function () {
+    createUnityInstance(canvas, {
+      dataUrl: 'Build/08f3cc54f8988eca29ee38ea27c51f1b.data.unityweb',
+      frameworkUrl: 'Build/ce6c0a10d03761d545e9c9c43a3402ed.framework.js.unityweb',
+      codeUrl: 'Build/eccb1fcdfe74f59c17ebc7d0a3f86881.wasm.unityweb',
+      streamingAssetsUrl: 'StreamingAssets',
+      companyName: "RiceGame",
+      productName: "ひとつぶ日和",
+      productVersion: "0.1.0",
+      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2)
+    }, function (progress) {
+      var percent = Math.round(progress * 100);
+      message.textContent = '読み込み中 ' + percent + '%';
+      document.getElementById('fill').style.width = percent + '%';
+    }).then(function () {
+      document.getElementById('loading').style.display = 'none';
+    }).catch(function () {
+      message.textContent = '読み込めませんでした。開き直してください';
+    });
+  };
+  document.body.appendChild(script);
+</script>
+</body>
+</html>
