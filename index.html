@@ -45,20 +45,23 @@
   window.addEventListener('resize', layout);
   window.addEventListener('orientationchange', function () { setTimeout(layout, 300); });
 
+  function isInput(e) { return e.target && e.target.tagName === 'TEXTAREA'; }
+
   // スクロール、拡大、長押しメニューを止める
   ['contextmenu', 'gesturestart', 'dblclick', 'selectstart'].forEach(function (name) {
-    document.addEventListener(name, function (e) { e.preventDefault(); });
+    // 引き継ぎコードの欄では、長押しの「貼り付け」を使えるようにする
+    document.addEventListener(name, function (e) { if (!isInput(e)) e.preventDefault(); });
   });
-  document.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+  document.addEventListener('touchmove', function (e) { if (!isInput(e)) e.preventDefault(); }, { passive: false });
 
   var script = document.createElement('script');
-  script.src = 'Build/4bf18ce3cdd7b72910d0bf9057fa90fe.loader.js';
+  script.src = 'Build/9c2cbbecc166fc9be2315efa141571b4.loader.js';
   script.onerror = function () { message.textContent = '読み込めませんでした。開き直してください'; };
   script.onload = function () {
     createUnityInstance(canvas, {
-      dataUrl: 'Build/cca9623174843766cc3bd62a8463e6d9.data.unityweb',
-      frameworkUrl: 'Build/1fa63203a98cfd76383353fd15b01697.framework.js.unityweb',
-      codeUrl: 'Build/133216d8c3dcc5aef1213c399c6582ee.wasm.unityweb',
+      dataUrl: 'Build/fd452e531af0043e1429f5c7704cdab7.data.unityweb',
+      frameworkUrl: 'Build/32406d8a20ca0446ba6c3b752c0fd8c7.framework.js.unityweb',
+      codeUrl: 'Build/4eddd79601aa0c2b639c7b3aa9fea8d7.wasm.unityweb',
       streamingAssetsUrl: 'StreamingAssets',
       companyName: "RiceGame",
       productName: "ひとつぶ日和",
